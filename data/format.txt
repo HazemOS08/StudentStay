@@ -1,0 +1,36 @@
+users
+
+- id: string (UUID, e.g. "b7e1c4a0-...")
+- name: string
+- email: string (trimmed, lowercase)
+- university: string (default "NA")
+- password: string
+- role: string ("student" | "host" | "admin", default "student")
+- points: number (default 0)
+- createdAt: string (ISO timestamp)
+
+listings
+
+- id: string (e.g. "lst-101")
+- thumbClass: string (e.g. "thumb-studio", "thumb-room", "thumb-loft", "thumb-suite")
+- tag: string (e.g. "Short term · 3 months", "Long term · 8 months")
+- title: string
+- meta: string
+- city: string
+- verified: boolean (true | false)
+- priceCash: number (0 if points-only)
+- pricePoints: number (0 if cash-only)
+- createdAt: string (ISO timestamp, used to show the latest listings first)
+
+bookings 
+
+- id: string (UUID or "bkg-101")
+- listingId: string (matches id in data/listings.json, e.g. "lst-101")
+- userId: string (matches id in data/users.json of the student booking)
+- hostId: string (optional: id in data/users.json of the listing host)
+- paymentMethod: string ("money" | "points")
+- amountPaid: number (cash amount or points spent)
+- startDate: string (ISO date, e.g. "2027-01-05")
+- endDate: string (ISO date, e.g. "2027-04-30")
+- status: string ("pending" | "confirmed" | "cancelled")
+- createdAt: string (ISO timestamp)

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "d35dcb3d-b4fe-4177-9d11-2b9acbc8873c",
+    "name": "Hazem",
+    "email": "hnaboot1@gmail.com",
+    "university": "Concordia",
+    "password": "$2b$10$Coqbu5Qc7teB1IB5MwuTz.ZHv3RfXoVcLQIrHUqMkHkcZ7o8Vyfz.",
+    "role": "student",
+    "points": 0,
+    "createdAt": "2026-12-03T05:00:09.995Z"
+  }
+]

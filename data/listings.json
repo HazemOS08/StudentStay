@@ -1,0 +1,74 @@
+[
+  {
+    "id": "lst-101",
+    "thumbClass": "thumb-studio",
+    "tag": "Short term · 3 months",
+    "title": "Bright Studio Near Concordia & Guy-Concordia",
+    "meta": "Furnished · Wi-Fi & utilities included · 4 min walk to metro",
+    "city": "Montréal, Concordia",
+    "verified": true,
+    "priceCash": 950,
+    "pricePoints": 0,
+    "createdAt": "2026-11-10T12:00:00.000Z"
+  },
+  {
+    "id": "lst-102",
+    "thumbClass": "thumb-room",
+    "tag": "Long term · 8 months",
+    "title": "Quiet Private Room in Mile End Apartment",
+    "meta": "Shared kitchen & laundry · Desk & natural light · Near bus 55",
+    "city": "Montréal, Mile End",
+    "verified": true,
+    "priceCash": 0,
+    "pricePoints": 420,
+    "createdAt": "2026-11-13T12:00:00.000Z"
+  },
+  {
+    "id": "lst-103",
+    "thumbClass": "thumb-loft",
+    "tag": "Short term · 4 months",
+    "title": "Sublet Room Near McGill & Sherbrooke",
+    "meta": "Winter semester sublet · Heat & hydro included · Bike storage",
+    "city": "Montréal, Downtown",
+    "verified": true,
+    "priceCash": 820,
+    "pricePoints": 380,
+    "createdAt": "2026-11-16T12:00:00.000Z"
+  },
+  {
+    "id": "lst-104",
+    "thumbClass": "thumb-suite",
+    "tag": "Long term · 12 months",
+    "title": "Modern 1-Bedroom Suite by Côte-des-Neiges",
+    "meta": "In-unit washer/dryer · Balcony · Easy access to UdeM & buses",
+    "city": "Montréal, Côte-des-Neiges",
+    "verified": false,
+    "priceCash": 1180,
+    "pricePoints": 0,
+    "createdAt": "2026-11-19T12:00:00.000Z"
+  },
+  {
+    "id": "lst-105",
+    "thumbClass": "thumb-room",
+    "tag": "Short term · 2 months",
+    "title": "Sunny Room Steps from Berri-UQAM Station",
+    "meta": "Student host · High-speed fiber internet · Quiet study space",
+    "city": "Montréal, Quartier Latin",
+    "verified": true,
+    "priceCash": 0,
+    "pricePoints": 310,
+    "createdAt": "2026-11-22T12:00:00.000Z"
+  },
+  {
+    "id": "lst-106",
+    "thumbClass": "thumb-studio",
+    "tag": "Long term · 10 months",
+    "title": "Cozy Basement Studio in Saint-Laurent",
+    "meta": "Private entrance · Kitchenette · Close to Du Collège metro",
+    "city": "Montréal, Saint-Laurent",
+    "verified": true,
+    "priceCash": 890,
+    "pricePoints": 450,
+    "createdAt": "2026-11-25T12:00:00.000Z"
+  }
+]
