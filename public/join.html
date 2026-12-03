@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentStay – Create account or Sign in</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <header class="site-header">
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" class="logo">Student<span>Stay</span></a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+
+        <ul id="menu">
+          <li><a href="index.html#listings">Find a place</a></li>
+          <li><a href="index.html#trust">Safety</a></li>
+          <li><a href="index.html#points">Points</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content">
+      <main>
+
+        <section id="join" class="wrap block">
+          <h2>Create your account</h2>
+
+          <form class="join" id="join-form" action="#" method="post" novalidate>
+            <fieldset class="f-about">
+              <legend>About you</legend>
+              <p>
+                <label for="fname">Full name</label>
+                <input type="text" id="fname" name="fullname" required aria-describedby="fname-error">
+                <span class="error" id="fname-error" role="alert"></span>
+              </p>
+
+              <p>
+                <label for="email">Student email</label>
+                <input type="email" id="email" name="email" required aria-describedby="email-error">
+                <span class="error" id="email-error" role="alert"></span>
+              </p>
+
+              <p>
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required aria-describedby="password-error">
+                <span class="error" id="password-error" role="alert"></span>
+              </p>
+
+              <p>
+                <label for="uni">University</label>
+                <select id="uni" name="university">
+                  <option>Concordia</option>
+                  <option>McGill</option>
+                  <option>Université de Montréal</option>
+                  <option>UQAM</option>
+                  <option>Other</option>
+                </select>
+              </p>
+
+              <p>
+                <label for="role">I am signing up as a</label>
+                <select id="role" name="role">
+                  <option value="student">Student (looking for a place)</option>
+                  <option value="host">Host (listing a place)</option>
+                </select>
+              </p>
+            </fieldset>
+
+            <div id="form-status" class="form-status" role="status"></div>
+
+            <button class="btn" type="submit">Create account</button>
+            <button class="btn ghost" type="reset">Clear form</button>
+          </form>
+        </section>
+
+        <section id="login" class="wrap block">
+          <h2>Already have an account? Sign in</h2>
+
+          <form class="join" id="login-form" action="#" method="post" novalidate>
+            <fieldset class="f-about">
+              <legend>Sign in</legend>
+              <p>
+                <label for="login-email">Student email</label>
+                <input type="email" id="login-email" name="email" required>
+              </p>
+
+              <p>
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="password" required>
+              </p>
+            </fieldset>
+
+            <div id="login-status" class="form-status" role="status"></div>
+
+            <button class="btn" type="submit">Sign in</button>
+          </form>
+        </section>
+
+      </main>
+
+      <footer>
+        <div class="wrap">
+          <span>© 2026 StudentStay</span>
+          <span>Contact: hello@studentstay.example</span>
+        </div>
+      </footer>
+    </div>
+
+  </div>
+
+  <script src="JS/script.js" defer></script>
+
+</body>
+
+</html>

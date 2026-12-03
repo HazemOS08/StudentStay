@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentStay – Student housing</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <header class="site-header">
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="#" class="logo">Student<span>Stay</span></a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+
+        <ul id="menu">
+          <li><a href="#listings">Find a place</a></li>
+          <li><a href="#trust">Safety</a></li>
+          <li><a href="#points">Points</a></li>
+          <li data-auth="guest"><a href="join.html" class="btn ghost">Join</a></li>
+          <li data-auth="guest"><a href="join.html#login" class="btn ghost">Login</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content">
+
+
+      <main>
+
+        <section class="wrap hero">
+
+          <div>
+            <h1>Housing from students, for students.</h1>
+            <p class="lead">Find a short or long lease with other verified students. Pay with cash or with the points
+              you earn on StudentStay.</p>
+          </div>
+
+          <form class="search" action="#listings" method="get" aria-labelledby="sh">
+            <h2 id="sh">Find your next place</h2>
+
+            <label for="where">Campus or city</label>
+            <input id="where" name="where" type="text" placeholder="e.g. Montréal, Concordia">
+
+            <label for="len">Lease length</label>
+            <select id="len" name="length">
+              <option>Short term (1–4 months)</option>
+              <option>Long term (8–12 months)</option>
+              <option>Any length</option>
+            </select>
+
+            <label id="paylbl">Pay with</label>
+            <div class="seg" role="radiogroup" aria-labelledby="paylbl">
+              <input type="radio" name="pay" value="money" id="p1" checked>
+              <label for="p1">Money</label>
+
+              <input type="radio" name="pay" value="points" id="p2">
+              <label for="p2">Points</label>
+
+              <input type="radio" name="pay" value="either" id="p3">
+              <label for="p3">Either</label>
+            </div>
+
+            <button class="btn" type="submit">Search listings</button>
+          </form>
+        </section>
+
+        <section id="listings" class="wrap">
+          <div class="sec-head">
+            <h2>Open this month</h2>
+          </div>
+
+
+          <div class="grid">
+            <article class="card">
+              <div class="thumb t1"><span class="tag">Short term · 3 months</span></div>
+              <div class="body">
+                <h3>Sunny room near campus</h3>
+                <div class="meta">Shared 3-bed · 8 min walk to class</div>
+
+                <div class="verified">Host ID verified</div>
+
+                <div class="price">
+                  $520 <span class="or">/</span> <span class="pts">1,040 pts</span> <small>per month</small>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="thumb t2">
+                <span class="tag">Long term · 12 months</span>
+              </div>
+              <div class="body">
+                <h3>Private studio, Plateau</h3>
+                <div class="meta">Furnished · utilities included</div>
+
+                <div class="verified">Host ID verified</div>
+
+                <div class="price">$780 <span class="or">/</span> <span class="pts">1,560 pts</span> <small>per
+                    month</small></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="thumb t3"><span class="tag">Short term · summer</span></div>
+
+              <div class="body">
+                <h3>Sublet for the summer term</h3>
+                <div class="meta">2-bed · metro at the door</div>
+
+                <div class="verified">Host ID verified</div>
+                <div class="price">$450 <span class="or">/</span> <span class="pts">900 pts</span> <small>per
+                    month</small></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="trust" class="wrap">
+          <div class="trust">
+            <div class="trust-top">
+              <h2>Every person on StudentStay is a verified student.</h2>
+
+              <div class="idstack" aria-hidden="true">
+                <div class="id-back">Student ID<br>checked</div>
+
+                <div class="id-front">Verified<br>student</div>
+              </div>
+            </div>
+
+            <ul>
+              <li>
+                <h3>Student ID check</h3>
+                <p>We confirm your student ID before you can post or book. No ID, no listing.</p>
+              </li>
+              <li>
+                <h3>Secure login</h3>
+                <p>Two-step sign-in protects your account, and your documents stay encrypted.</p>
+              </li>
+              <li>
+                <h3>Fair, clear prices</h3>
+                <p>Student-set rents with no agent fees. You see the full cost before you commit.</p>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="points" class="wrap">
+
+          <div class="points">
+            <div>
+              <h2>Short on cash? Pay with points.</h2>
+              <p>Points work like money on StudentStay. Use them toward rent or a deposit, or top up the difference with
+                cash.</p>
+              <p>
+                <a class="btn" href="join.html">Create a free account</a>
+              </p>
+            </div>
+
+            <div class="earn">
+              <h3>Ways to earn points</h3>
+              <ul>
+                <li>Verify your student ID</li>
+                <li>Leave a review after your stay</li>
+                <li>Refer a friend who signs a lease</li>
+                <li>Host a room for a term
+                  <ul>
+                    <li>Short-term sublets</li>
+                    <li>Full-year leases</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+        </section>
+
+
+      </main>
+
+      <footer>
+        <div class="wrap">
+          <span>© 2026 StudentStay</span>
+          <span>Contact: hello@studentstay.example</span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="JS/script.js" defer></script>
+
+</body>
+
+</html>
