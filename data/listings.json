@@ -9,7 +9,10 @@
     "verified": true,
     "priceCash": 950,
     "pricePoints": 0,
-    "createdAt": "2026-11-10T12:00:00.000Z"
+    "createdAt": "2026-11-10T12:00:00.000Z",
+    "capacity": 2,
+    "spotsLeft": 1,
+    "ownerId": "usr-host1"
   },
   {
     "id": "lst-102",
@@ -21,7 +24,10 @@
     "verified": true,
     "priceCash": 0,
     "pricePoints": 420,
-    "createdAt": "2026-11-13T12:00:00.000Z"
+    "createdAt": "2026-11-13T12:00:00.000Z",
+    "capacity": 1,
+    "spotsLeft": 0,
+    "ownerId": "usr-host2"
   },
   {
     "id": "lst-103",
@@ -33,19 +39,10 @@
     "verified": true,
     "priceCash": 820,
     "pricePoints": 380,
-    "createdAt": "2026-11-16T12:00:00.000Z"
-  },
-  {
-    "id": "lst-104",
-    "thumbClass": "thumb-suite",
-    "tag": "Long term · 12 months",
-    "title": "Modern 1-Bedroom Suite by Côte-des-Neiges",
-    "meta": "In-unit washer/dryer · Balcony · Easy access to UdeM & buses",
-    "city": "Montréal, Côte-des-Neiges",
-    "verified": false,
-    "priceCash": 1180,
-    "pricePoints": 0,
-    "createdAt": "2026-11-19T12:00:00.000Z"
+    "createdAt": "2026-11-16T12:00:00.000Z",
+    "capacity": 3,
+    "spotsLeft": 3,
+    "ownerId": "usr-host1"
   },
   {
     "id": "lst-105",
@@ -57,7 +54,10 @@
     "verified": true,
     "priceCash": 0,
     "pricePoints": 310,
-    "createdAt": "2026-11-22T12:00:00.000Z"
+    "createdAt": "2026-11-22T12:00:00.000Z",
+    "capacity": 1,
+    "spotsLeft": 1,
+    "ownerId": "usr-host1"
   },
   {
     "id": "lst-106",
@@ -69,6 +69,69 @@
     "verified": true,
     "priceCash": 890,
     "pricePoints": 450,
+    "createdAt": "2026-11-25T12:00:00.000Z",
+    "capacity": 2,
+    "spotsLeft": 2,
+    "ownerId": "usr-host2"
+  },
+  {
+    "id": "lst-201",
+    "thumbClass": "t1",
+    "tag": "Short term · 3 months",
+    "title": "Cozy Room in Plateau Triplex",
+    "meta": "Furnished · Wi-Fi included · 10 min to Mont-Royal metro",
+    "city": "Montréal, Plateau",
+    "verified": false,
+    "priceCash": 700,
+    "pricePoints": 300,
+    "capacity": 3,
+    "spotsLeft": 2,
+    "ownerId": "usr-host1",
     "createdAt": "2026-11-25T12:00:00.000Z"
+  },
+  {
+    "id": "lst-202",
+    "thumbClass": "t2",
+    "tag": "Long term · 10 months",
+    "title": "Shared Apartment near UdeM",
+    "meta": "3 roommates · Laundry in building · Quiet street",
+    "city": "Montréal, Côte-des-Neiges",
+    "verified": false,
+    "priceCash": 600,
+    "pricePoints": 0,
+    "capacity": 2,
+    "spotsLeft": 1,
+    "ownerId": "usr-host2",
+    "createdAt": "2026-11-27T12:00:00.000Z"
+  },
+  {
+    "id": "lst-203",
+    "thumbClass": "t3",
+    "tag": "Short term · 1 month",
+    "title": "Summer Studio by the Canal",
+    "meta": "Short stay · Bike storage · Fully furnished",
+    "city": "Montréal, Griffintown",
+    "verified": false,
+    "priceCash": 0,
+    "pricePoints": 150,
+    "capacity": 1,
+    "spotsLeft": 1,
+    "ownerId": "usr-host1",
+    "createdAt": "2026-11-29T12:00:00.000Z"
+  },
+  {
+    "id": "lst-204",
+    "thumbClass": "t2",
+    "tag": "Short term · 3 months",
+    "title": "Bright Room Near Concordia (Alex)",
+    "meta": "Furnished · Wi-Fi included · 5 min walk to Guy-Concordia",
+    "city": "Montréal, Downtown",
+    "verified": false,
+    "priceCash": 500,
+    "pricePoints": 200,
+    "capacity": 2,
+    "spotsLeft": 0,
+    "ownerId": "usr-stu1h",
+    "createdAt": "2026-11-30T12:00:00.000Z"
   }
 ]

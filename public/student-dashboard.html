@@ -41,7 +41,28 @@
               <div class="body">
                 <h3 id="acc-name">Student</h3>
                 <div class="meta" id="acc-meta">Your account details appear here</div>
-                <div class="price"><span class="pts" id="acc-points">0 pts</span> <small>available</small></div>
+                <div class="price">$<span id="acc-money">0</span> <span class="or">/</span> <span class="pts" id="acc-points">0 pts</span> <small>available</small></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="body">
+                <h3>Add demo funds</h3>
+                <form class="join" id="topup-form" novalidate>
+                  <p>
+                    <label for="t-type">Add</label>
+                    <select id="t-type" name="type">
+                      <option value="money">Money ($)</option>
+                      <option value="points">Points</option>
+                    </select>
+                  </p>
+                  <p>
+                    <label for="t-amount">Amount</label>
+                    <input type="text" inputmode="numeric" id="t-amount" name="amount" value="100">
+                  </p>
+                  <div id="topup-status" class="form-status" role="status"></div>
+                  <button class="btn" type="submit">Add funds</button>
+                </form>
               </div>
             </article>
           </div>
@@ -74,6 +95,7 @@
   </div>
 
   <script src="JS/script.js" defer></script>
+  <script src="JS/student-dashboard.js" defer></script>
 
 </body>
 

@@ -29,6 +29,16 @@
     </header>
 
     <div class="content">
+
+      <section id="host-bookings-section" class="wrap">
+        <div class="sec-head">
+          <h2>Bookings on my listings</h2>
+        </div>
+
+        <div class="grid" id="host-bookings">
+          <p>No bookings yet.</p>
+        </div>
+      </section>
       <main>
 
         <section id="host-form-section" class="wrap block">
@@ -65,7 +75,10 @@
                 <label for="l-months">Number of months</label>
                 <input type="text" inputmode="numeric" id="l-months" name="months" required>
               </p>
-
+              <p>
+                <label for="l-capacity">Number of students you can host</label>
+                <input type="text" inputmode="numeric" id="l-capacity" name="capacity" value="1" required>
+              </p>
               <p>
                 <label for="l-cash">Price in cash per month ($, 0 if not accepted)</label>
                 <input type="text" inputmode="numeric" id="l-cash" name="priceCash" value="0">

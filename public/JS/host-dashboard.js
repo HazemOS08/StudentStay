@@ -12,11 +12,12 @@ const f = {
     city: document.getElementById('l-city'),
     term: document.getElementById('l-term'),
     months: document.getElementById('l-months'),
+    capacity: document.getElementById('l-capacity'),
     priceCash: document.getElementById('l-cash'),
     pricePoints: document.getElementById('l-points'),
 };
 
-let editingId = null;   // id of the listing being edited, or null when posting a new one
+let editingId = null;
 let currentListings = [];
 
 function showStatus(message, ok = false) {
@@ -24,7 +25,7 @@ function showStatus(message, ok = false) {
     statusBox.classList.toggle('ok', ok);
 }
 
-// Escape text before putting it in innerHTML (prevents XSS from listing text).
+
 function esc(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -59,6 +60,7 @@ function validateForm() {
     const city = f.city.value.trim();
     const term = f.term.value;
     const months = Number(f.months.value);
+    const capacity = Number(f.capacity.value);
     const cash = Number(f.priceCash.value || 0);
     const points = Number(f.pricePoints.value || 0);
 
@@ -82,6 +84,7 @@ function validateForm() {
         (term === 'long' && (months < 8 || months > 12));
     check(f.months, monthsBad, term === 'short' ? 'Short term must be 1 to 4 months.' : 'Long term must be 8 to 12 months.');
 
+    check(f.capacity, !Number.isInteger(capacity) || capacity < 1 || capacity > 50, 'Number of students must be a whole number from 1 to 50.');
     const cashBad = !Number.isInteger(cash) || cash < 0;
     const pointsBad = !Number.isInteger(points) || points < 0;
     check(f.priceCash, cashBad, 'Cash price must be a whole number, 0 or more.');
@@ -111,7 +114,8 @@ function renderListings(listings) {
         <div class="body">
           <h3>${esc(item.title)}</h3>
           <div class="meta">${esc(item.meta)} · ${esc(item.city)}</div>
-          <div class="price">${priceText(item)} <small>per month</small></div>
+                    <div class="price">${priceText(item)} <small>per month</small></div>
+          <div class="meta">Spots left: ${esc(item.spotsLeft)} of ${esc(item.capacity)}</div>
           <p>
             <button class="btn ghost" type="button" data-action="edit" data-id="${esc(item.id)}">Edit</button>
             <button class="btn ghost" type="button" data-action="delete" data-id="${esc(item.id)}">Delete</button>
@@ -146,6 +150,7 @@ function startEdit(id) {
     f.city.value = item.city || '';
     f.term.value = tag.toLowerCase().startsWith('long') ? 'long' : 'short';
     f.months.value = (tag.match(/\d+/) || [''])[0];
+    f.capacity.value = item.capacity;
     f.priceCash.value = item.priceCash;
     f.pricePoints.value = item.pricePoints;
 
@@ -197,6 +202,7 @@ listingForm.addEventListener('submit', async (event) => {
         city: f.city.value.trim(),
         term: f.term.value,
         months: Number(f.months.value),
+        capacity: Number(f.capacity.value),
         priceCash: Number(f.priceCash.value || 0),
         pricePoints: Number(f.pricePoints.value || 0),
     };
@@ -224,7 +230,44 @@ listingForm.addEventListener('submit', async (event) => {
         showStatus('Could not reach the server.');
     }
 });
+// Students who booked this host's listings.
+const hostBookings = document.getElementById('host-bookings');
 
+function bookingMoney(b) {
+    return b.paymentMethod === 'money'
+        ? `$${Number(b.amountPaid).toLocaleString()}`
+        : `${Number(b.amountPaid).toLocaleString()} pts`;
+}
+
+async function loadBookings() {
+    try {
+        const response = await fetch('/api/my/bookings');
+        if (!response.ok) {
+            hostBookings.innerHTML = '<p>Could not load bookings.</p>';
+            return;
+        }
+        const bookings = await response.json();
+        if (!bookings.length) {
+            hostBookings.innerHTML = '<p>No bookings yet.</p>';
+            return;
+        }
+        hostBookings.innerHTML = bookings
+            .map(
+                (b) => `
+      <article class="card">
+        <div class="body">
+          <h3>${esc(b.studentName)}</h3>
+          <div class="meta">${esc(b.listingTitle)}</div>
+          <div class="meta">${esc(b.startDate)} to ${esc(b.endDate)} · ${esc(b.status)}</div>
+          <div class="price">${esc(bookingMoney(b))} <small>${b.status === 'cancelled' ? 'refunded' : 'received'}</small></div>
+        </div>
+      </article>`
+            )
+            .join('');
+    } catch (err) {
+        hostBookings.innerHTML = '<p>Could not reach the server.</p>';
+    }
+}
 // Only hosts (and admins) belong on this page.
 async function initDashboard() {
     let user = null;
@@ -244,6 +287,7 @@ async function initDashboard() {
         return;
     }
     loadListings();
+    loadBookings();
 }
 
 initDashboard();

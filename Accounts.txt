@@ -1,0 +1,9 @@
+StudentStay demo accounts  (ALL passwords: Password123)
+One wallet per email: a student and a host account with the same email always show the same money and points.
+ 
+marie@test.com    host + student   $4950 + 900 pts   (Host listings: Plateau, Canal, and others)
+karim@test.com    host + student   $3900 + 3360 pts
+alex@test.com     host + student   $1150 + 1100 pts  (host account owns "Bright Room Near Concordia (Alex)")
+sara@test.com     student only     $300 + 140 pts
+hazem@test.com    student only     $0 + 0 pts         (use for insufficient funds)
+admin@studentstay.test  admin      (cannot log in through the form)

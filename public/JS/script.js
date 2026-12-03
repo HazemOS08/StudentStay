@@ -90,7 +90,7 @@ if (joinForm) {
             setStatus(formStatus, 'Account created! Redirecting...', true);
             joinForm.reset();
             setTimeout(() => {
-                    window.location.href = dashboardFor(data.user);;
+                window.location.href = dashboardFor(data.user);;
             }, 900);
         } catch (err) {
             setStatus(formStatus, 'Could not connect to the server.');
@@ -108,7 +108,7 @@ if (joinForm) {
     });
 }
 
-
+const loginRole = document.getElementById('login-role');
 const loginForm = document.getElementById('login-form');
 
 if (loginForm) {
@@ -132,7 +132,7 @@ if (loginForm) {
             const response = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ email, password, role: loginRole ? loginRole.value : '' }),
             });
 
             const data = await response.json();
@@ -195,6 +195,11 @@ function renderListings(listings) {
           <div class="meta">${escapeHtml(item.meta)}</div>
           ${item.verified ? '<div class="verified">Host ID verified</div>' : ''}
           <div class="price">${formatPrice(item)} <small>per month</small></div>
+          <div class="meta">Spots left: ${escapeHtml(item.spotsLeft)} of ${escapeHtml(item.capacity)}</div>
+          ${Number(item.spotsLeft) > 0
+                    ? `<p><a class="btn" href="book.html?id=${encodeURIComponent(item.id)}">Book</a></p>`
+                    : '<p><span class="meta">Full</span></p>'
+                }
         </div>
       </article>
     `
@@ -220,7 +225,7 @@ async function fetchListings(params = {}) {
 }
 
 if (listingsGrid) {
-   
+
     fetchListings();
 
     if (searchForm) {
@@ -254,16 +259,16 @@ async function initAuthNav() {
         const response = await fetch('/api/auth/me');
         if (response.ok) user = (await response.json()).user;
     } catch (err) {
-        return; 
+        return;
     }
 
-    if (!user) return; 
+    if (!user) return;
 
     menu.querySelectorAll('[data-auth="guest"]').forEach((el) => el.remove());
 
     const who = document.createElement('li');
     who.className = 'nav-user';
-    who.textContent = `${user.name} (${user.role}) · ${Number(user.points).toLocaleString()} pts`;
+    who.textContent = `${user.name} (${user.role}) · $${Number(user.balance).toLocaleString()} · ${Number(user.points).toLocaleString()} pts`;
 
     const out = document.createElement('li');
     const btn = document.createElement('a');
@@ -281,9 +286,6 @@ async function initAuthNav() {
     dashLink.textContent = user.role === 'student' ? 'My bookings' : 'My listings';
     dash.appendChild(dashLink);
     menu.appendChild(dash);
-
-    menu.appendChild(who);
-    menu.appendChild(out);
     menu.appendChild(who);
     menu.appendChild(out);
 }
@@ -307,7 +309,7 @@ initAuthNav();
             limit: 8,
         });
 
-        if (controller) controller.abort();   
+        if (controller) controller.abort();
         controller = new AbortController();
 
         try {

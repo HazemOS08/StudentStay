@@ -1,1 +1,100 @@
-[]
+[
+  {
+    "id": "bkg-0001",
+    "listingId": "lst-101",
+    "userId": "usr-stu1",
+    "hostId": "usr-host1",
+    "paymentMethod": "money",
+    "amountPaid": 2850,
+    "startDate": "2027-01-10",
+    "endDate": "2027-04-10",
+    "status": "confirmed",
+    "createdAt": "2026-12-01T12:00:00.000Z"
+  },
+  {
+    "id": "bkg-0002",
+    "listingId": "lst-202",
+    "userId": "usr-stu1",
+    "hostId": "usr-host2",
+    "paymentMethod": "money",
+    "amountPaid": 6000,
+    "startDate": "2027-02-01",
+    "endDate": "2027-12-01",
+    "status": "confirmed",
+    "createdAt": "2026-12-01T12:00:00.000Z"
+  },
+  {
+    "id": "bkg-0003",
+    "listingId": "lst-102",
+    "userId": "usr-stu2",
+    "hostId": "usr-host2",
+    "paymentMethod": "points",
+    "amountPaid": 3360,
+    "startDate": "2027-01-05",
+    "endDate": "2027-09-05",
+    "status": "confirmed",
+    "createdAt": "2026-12-01T12:00:00.000Z"
+  },
+  {
+    "id": "bkg-0004",
+    "listingId": "lst-201",
+    "userId": "usr-stu2",
+    "hostId": "usr-host1",
+    "paymentMethod": "points",
+    "amountPaid": 900,
+    "startDate": "2027-01-15",
+    "endDate": "2027-04-15",
+    "status": "confirmed",
+    "createdAt": "2026-12-01T12:00:00.000Z"
+  },
+  {
+    "id": "bkg-0005",
+    "listingId": "lst-203",
+    "userId": "usr-stu1",
+    "hostId": "usr-host1",
+    "paymentMethod": "points",
+    "amountPaid": 150,
+    "startDate": "2027-03-01",
+    "endDate": "2027-04-01",
+    "status": "cancelled",
+    "createdAt": "2026-12-01T12:00:00.000Z",
+    "cancelledAt": "2026-12-02T12:00:00.000Z"
+  },
+  {
+    "id": "bkg-0006",
+    "listingId": "lst-204",
+    "userId": "usr-stu2",
+    "hostId": "usr-stu1h",
+    "paymentMethod": "points",
+    "amountPaid": 600,
+    "startDate": "2027-02-10",
+    "endDate": "2027-05-10",
+    "status": "confirmed",
+    "createdAt": "2026-12-01T12:00:00.000Z"
+  },
+  {
+    "id": "bkg-0007",
+    "listingId": "lst-201",
+    "userId": "usr-stu-karim",
+    "hostId": "usr-host1",
+    "paymentMethod": "money",
+    "amountPaid": 2100,
+    "startDate": "2027-03-05",
+    "endDate": "2027-06-05",
+    "status": "cancelled",
+    "createdAt": "2026-12-01T12:00:00.000Z",
+    "cancelledAt": "2026-12-03T20:09:51.438Z"
+  },
+  {
+    "id": "bkg-1cb58bc9",
+    "listingId": "lst-204",
+    "userId": "usr-stu-karim",
+    "hostId": "usr-stu1h",
+    "paymentMethod": "money",
+    "amountPaid": 1500,
+    "startDate": "2026-12-03",
+    "endDate": "2027-03-03",
+    "status": "confirmed",
+    "createdAt": "2026-12-03T20:10:41.338Z"
+  }
+]

@@ -32,7 +32,7 @@ app.use(async (req, res, next) => {
 app.use(express.static(path.join(__dirname, 'public'))); // serve this front end
 
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, university: u.university, role: u.role, points: u.points };
+    return { id: u.id, name: u.name, email: u.email, university: u.university, role: u.role, points: Number(u.points) || 0, balance: Number(u.balance) || 0 };
 }
 
 
@@ -54,10 +54,11 @@ app.post('/api/auth/register', async (req, res) => {
     const normalizedEmail = String(email).trim().toLowerCase();
 
     const users = await readData('users.json');
-    if (users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
-      return res.status(409).json({ error: 'An account with that email already exists' });
+       if (users.some((u) => u.email.toLowerCase() === normalizedEmail && u.role === safeRole)) {
+      return res.status(409).json({ error: `You already have a ${safeRole} account with that email` });
     }
 
+    const sibling = users.find((u) => u.email.toLowerCase() === normalizedEmail);
     const newUser = {
       id: crypto.randomUUID(),
       name: String(name).trim(),
@@ -65,7 +66,8 @@ app.post('/api/auth/register', async (req, res) => {
       university,
       password: await bcrypt.hash(String(password), 10),
       role: safeRole,
-      points: 0,
+      points: sibling ? Number(sibling.points) || 0 : 0,
+      balance: sibling ? Number(sibling.balance) || 0 : 0,
       createdAt: new Date().toISOString()
     };
 
@@ -87,23 +89,21 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
+        const normalizedEmail = String(email).trim().toLowerCase();
+    const wantedRole = String(req.body.role || '');
     const users = await readData('users.json');
-    const user = users.find((u) => u.email.toLowerCase() === normalizedEmail);
 
-    let ok = false;
-    if (user) {
-      if (String(user.password).startsWith('$2')) {
-        ok = await bcrypt.compare(String(password), user.password);
-      } else if (user.password === password) {
-
-        ok = true;
-        user.password = await bcrypt.hash(String(password), 10);
-        await writeData('users.json', users);
+    let user = null;
+    for (const candidate of users) {
+      if (candidate.email.toLowerCase() !== normalizedEmail) continue;
+      if (wantedRole && candidate.role !== wantedRole) continue;
+      if (await bcrypt.compare(String(password), String(candidate.password))) {
+        user = candidate;
+        break;
       }
     }
 
-    if (!ok) {
+    if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
@@ -126,7 +126,7 @@ app.get('/api/auth/me', (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
-// Example of a protected route (admin only) to prove RBAC works.
+
 app.get('/api/admin/users', requireRole('admin'), async (req, res) => {
   const users = await readData('users.json');
   res.json(users.map(publicUser));
@@ -170,13 +170,58 @@ app.get('/api/listings', async (req, res) => {
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, limit);
 
-    res.json(latest);
+    res.json(latest.map(publicListing));
   } catch (err) {
     console.error('Failed to load listings:', err);
     res.status(500).json({ error: 'Could not load listings.' });
   }
 });
+
+app.get('/api/listings/:id', async (req, res) => {
+  try {
+    const listings = await readData('listings.json');
+    const found = listings.find((l) => l.id === req.params.id);
+    if (!found) return res.status(404).json({ error: 'Listing not found' });
+    res.json(publicListing(found));
+  } catch (err) {
+    console.error('Failed to load listing:', err);
+    res.status(500).json({ error: 'Could not load the listing.' });
+  }
+});
+
 const THUMBS = ['t1', 't2', 't3'];
+function syncWallet(users, source) {
+  for (const u of users) {
+    if (u.email.toLowerCase() === source.email.toLowerCase()) {
+      u.balance = Number(source.balance) || 0;
+      u.points = Number(source.points) || 0;
+    }
+  }
+}
+let lockQueue = Promise.resolve();
+function withLock(task) {
+  const result = lockQueue.then(task);
+  lockQueue = result.catch(() => {});
+  return result;
+}
+
+// Listings created before capacity existed count as one spot.
+function capacityOf(listing) {
+  return Number.isInteger(listing.capacity) && listing.capacity > 0 ? listing.capacity : 1;
+}
+function spotsOf(listing) {
+  return Number.isInteger(listing.spotsLeft) ? Math.max(0, listing.spotsLeft) : capacityOf(listing);
+}
+function monthsOf(listing) {
+  const found = String(listing.tag || '').match(/\d+/);
+  return found ? Number(found[0]) : 1;
+}
+
+
+function publicListing(listing) {
+  const { ownerId, ...rest } = listing;
+  return { ...rest, capacity: capacityOf(listing), spotsLeft: spotsOf(listing) };
+}
 
 
 function validateListing(body) {
@@ -188,6 +233,7 @@ function validateListing(body) {
   const city = String(b.city || '').trim();
   const term = String(b.term || '').trim().toLowerCase();
   const months = Number(b.months);
+  const capacity = Number(b.capacity);
   const priceCash = Number(b.priceCash || 0);
   const pricePoints = Number(b.pricePoints || 0);
 
@@ -205,6 +251,10 @@ function validateListing(body) {
     errors.push('Long term must be 8 to 12 months');
   }
 
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 50) {
+    errors.push('Number of students must be a whole number from 1 to 50');
+  }
+
   if (!Number.isInteger(priceCash) || priceCash < 0 || priceCash > 100000) {
     errors.push('Cash price must be a whole number from 0 to 100000');
   }
@@ -216,16 +266,16 @@ function validateListing(body) {
   }
 
   const label = term === 'short' ? 'Short term' : 'Long term';
-  const tag = `${label} \u00b7 ${months} ${months === 1 ? 'month' : 'months'}`;
+  const tag = `${label} · ${months} ${months === 1 ? 'month' : 'months'}`;
 
-  return { errors, value: { title, meta, city, tag, priceCash, pricePoints } };
+  return { errors, value: { title, meta, city, tag, capacity, priceCash, pricePoints } };
 }
 
-
+// The logged-in host's own listings.
 app.get('/api/my/listings', requireRole('host', 'admin'), async (req, res) => {
   try {
     const listings = await readData('listings.json');
-    res.json(listings.filter((l) => l.ownerId === req.user.id));
+    res.json(listings.filter((l) => l.ownerId === req.user.id).map(publicListing));
   } catch (err) {
     console.error('Failed to load own listings:', err);
     res.status(500).json({ error: 'Could not load your listings.' });
@@ -237,19 +287,23 @@ app.post('/api/listings', requireRole('host', 'admin'), async (req, res) => {
     const { errors, value } = validateListing(req.body);
     if (errors.length) return res.status(400).json({ error: errors[0], errors });
 
-    const listings = await readData('listings.json');
-    const listing = {
-      id: `lst-${crypto.randomUUID().slice(0, 8)}`,
-      thumbClass: THUMBS[listings.length % THUMBS.length],
-      ...value,
-      verified: false,
-      ownerId: req.user.id,
-      createdAt: new Date().toISOString()
-    };
+    const listing = await withLock(async () => {
+      const listings = await readData('listings.json');
+      const created = {
+        id: `lst-${crypto.randomUUID().slice(0, 8)}`,
+        thumbClass: THUMBS[listings.length % THUMBS.length],
+        ...value,
+        spotsLeft: value.capacity,
+        verified: false,
+        ownerId: req.user.id,
+        createdAt: new Date().toISOString()
+      };
+      listings.push(created);
+      await writeData('listings.json', listings);
+      return created;
+    });
 
-    listings.push(listing);
-    await writeData('listings.json', listings);
-    res.status(201).json(listing);
+    res.status(201).json(publicListing(listing));
   } catch (err) {
     console.error('Failed to create listing:', err);
     res.status(500).json({ error: 'Could not create the listing.' });
@@ -258,21 +312,34 @@ app.post('/api/listings', requireRole('host', 'admin'), async (req, res) => {
 
 app.put('/api/listings/:id', requireRole('host', 'admin'), async (req, res) => {
   try {
-    const listings = await readData('listings.json');
-    const index = listings.findIndex((l) => l.id === req.params.id);
-    if (index === -1) return res.status(404).json({ error: 'Listing not found' });
-
-
-    if (req.user.role !== 'admin' && listings[index].ownerId !== req.user.id) {
-      return res.status(403).json({ error: 'You can only edit your own listings' });
-    }
-
     const { errors, value } = validateListing(req.body);
     if (errors.length) return res.status(400).json({ error: errors[0], errors });
 
-    listings[index] = { ...listings[index], ...value };
-    await writeData('listings.json', listings);
-    res.json(listings[index]);
+    const result = await withLock(async () => {
+      const listings = await readData('listings.json');
+      const index = listings.findIndex((l) => l.id === req.params.id);
+      if (index === -1) return { status: 404, body: { error: 'Listing not found' } };
+
+      // Per-user isolation: a host can only change their own listings.
+      if (req.user.role !== 'admin' && listings[index].ownerId !== req.user.id) {
+        return { status: 403, body: { error: 'You can only edit your own listings' } };
+      }
+
+      // Students already booked keep their spot: capacity cannot drop below that number.
+      const booked = capacityOf(listings[index]) - spotsOf(listings[index]);
+      if (value.capacity < booked) {
+        return {
+          status: 400,
+          body: { error: `${booked} student(s) already booked, so the number of students cannot be below ${booked}` }
+        };
+      }
+
+      listings[index] = { ...listings[index], ...value, spotsLeft: value.capacity - booked };
+      await writeData('listings.json', listings);
+      return { status: 200, body: publicListing(listings[index]) };
+    });
+
+    res.status(result.status).json(result.body);
   } catch (err) {
     console.error('Failed to update listing:', err);
     res.status(500).json({ error: 'Could not update the listing.' });
@@ -281,20 +348,249 @@ app.put('/api/listings/:id', requireRole('host', 'admin'), async (req, res) => {
 
 app.delete('/api/listings/:id', requireRole('host', 'admin'), async (req, res) => {
   try {
-    const listings = await readData('listings.json');
-    const index = listings.findIndex((l) => l.id === req.params.id);
-    if (index === -1) return res.status(404).json({ error: 'Listing not found' });
+    const result = await withLock(async () => {
+      const listings = await readData('listings.json');
+      const index = listings.findIndex((l) => l.id === req.params.id);
+      if (index === -1) return { status: 404, body: { error: 'Listing not found' } };
 
-    if (req.user.role !== 'admin' && listings[index].ownerId !== req.user.id) {
-      return res.status(403).json({ error: 'You can only delete your own listings' });
-    }
+      if (req.user.role !== 'admin' && listings[index].ownerId !== req.user.id) {
+        return { status: 403, body: { error: 'You can only delete your own listings' } };
+      }
 
-    const [removed] = listings.splice(index, 1);
-    await writeData('listings.json', listings);
-    res.json({ message: 'Listing deleted', id: removed.id });
+      const bookings = await readData('bookings.json');
+      const active = bookings.filter((b) => b.listingId === listings[index].id && b.status === 'confirmed').length;
+      if (active > 0) {
+        return { status: 409, body: { error: `${active} student(s) have booked this listing. It cannot be deleted until they cancel.` } };
+      }
+
+      const [removed] = listings.splice(index, 1);
+      await writeData('listings.json', listings);
+      return { status: 200, body: { message: 'Listing deleted', id: removed.id } };
+    });
+
+    res.status(result.status).json(result.body);
   } catch (err) {
     console.error('Failed to delete listing:', err);
     res.status(500).json({ error: 'Could not delete the listing.' });
+  }
+});
+
+
+
+//  this just adds demo money or points to the student's own account.
+app.post('/api/wallet/topup', requireRole('student'), async (req, res) => {
+  try {
+    const { type, amount } = req.body || {};
+    const value = Number(amount);
+    const max = type === 'money' ? 10000 : 100000;
+
+    if (type !== 'money' && type !== 'points') {
+      return res.status(400).json({ error: 'Choose money or points' });
+    }
+    if (!Number.isInteger(value) || value < 1 || value > max) {
+      return res.status(400).json({ error: `Amount must be a whole number from 1 to ${max}` });
+    }
+
+    const result = await withLock(async () => {
+      const users = await readData('users.json');
+      const user = users.find((u) => u.id === req.user.id);
+      if (!user) return { status: 401, body: { error: 'You must be logged in' } };
+
+      if (type === 'money') user.balance = (Number(user.balance) || 0) + value;
+      else user.points = (Number(user.points) || 0) + value;
+      syncWallet(users, user);
+      await writeData('users.json', users);
+      return { status: 200, body: { user: publicUser(user) } };
+    });
+
+    res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error('Top-up error:', err);
+    res.status(500).json({ error: 'Could not add funds.' });
+  }
+});
+
+
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function isValidStartDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return false;
+  // Allow today (one day of slack for time zones) up to one year ahead.
+  const todayStart = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+  return date.getTime() >= todayStart - DAY_MS && date.getTime() <= todayStart + 366 * DAY_MS;
+}
+
+function addMonths(value, months) {
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  return date.toISOString().slice(0, 10);
+}
+
+app.post('/api/bookings', requireRole('student'), async (req, res) => {
+  try {
+    const { listingId, paymentMethod, startDate } = req.body || {};
+
+    if (paymentMethod !== 'money' && paymentMethod !== 'points') {
+      return res.status(400).json({ error: 'Choose how to pay: money or points' });
+    }
+    if (!isValidStartDate(startDate)) {
+      return res.status(400).json({ error: 'Choose a valid start date (today or later, within a year)' });
+    }
+
+    const result = await withLock(async () => {
+      const listings = await readData('listings.json');
+      const users = await readData('users.json');
+      const bookings = await readData('bookings.json');
+
+      const listing = listings.find((l) => l.id === String(listingId));
+      if (!listing) return { status: 404, body: { error: 'Listing not found' } };
+
+      const student = users.find((u) => u.id === req.user.id);
+      if (!student) return { status: 401, body: { error: 'You must be logged in' } };
+
+      if (bookings.some((b) => b.listingId === listing.id && b.userId === student.id && b.status === 'confirmed')) {
+        return { status: 409, body: { error: 'You already booked this listing' } };
+      }
+      const listingHost = users.find((u) => u.id === listing.ownerId);
+      if (listingHost && listingHost.email.toLowerCase() === student.email.toLowerCase()) {
+        return { status: 400, body: { error: 'You cannot book your own listing' } };
+      }
+      const spots = spotsOf(listing);
+      if (spots < 1) return { status: 409, body: { error: 'No spots left for this listing' } };
+
+      const unitPrice = paymentMethod === 'money' ? Number(listing.priceCash) : Number(listing.pricePoints);
+      if (!(unitPrice > 0)) {
+        return { status: 400, body: { error: `This listing does not accept ${paymentMethod}` } };
+      }
+
+      const months = monthsOf(listing);
+      const total = unitPrice * months;
+      const have = paymentMethod === 'money' ? Number(student.balance) || 0 : Number(student.points) || 0;
+
+      if (have < total) {
+        const error = paymentMethod === 'money'
+          ? `Insufficient funds: you have $${have} and this booking costs $${total}.`
+          : `Insufficient points: you have ${have} and this booking costs ${total}.`;
+        return { status: 402, body: { error, have, need: total } };
+      }
+
+
+      if (paymentMethod === 'money') student.balance = have - total;
+      else student.points = have - total;
+
+      const host = users.find((u) => u.id === listing.ownerId);
+      if (host) {
+        if (paymentMethod === 'money') host.balance = (Number(host.balance) || 0) + total;
+        else host.points = (Number(host.points) || 0) + total;
+        syncWallet(users, host);
+      }
+      syncWallet(users, student);
+
+      const booking = {
+        id: `bkg-${crypto.randomUUID().slice(0, 8)}`,
+        listingId: listing.id,
+        userId: student.id,
+        hostId: listing.ownerId || null,
+        paymentMethod,
+        amountPaid: total,
+        startDate,
+        endDate: addMonths(startDate, months),
+        status: 'confirmed',
+        createdAt: new Date().toISOString()
+      };
+
+      listing.capacity = capacityOf(listing);
+      listing.spotsLeft = spots - 1;
+      bookings.push(booking);
+
+      await writeData('bookings.json', bookings);
+      await writeData('users.json', users);
+      await writeData('listings.json', listings);
+
+      return { status: 201, body: { booking, user: publicUser(student), listing: publicListing(listing) } };
+    });
+
+    res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error('Booking error:', err);
+    res.status(500).json({ error: 'Could not complete the booking.' });
+  }
+});
+
+
+app.get('/api/my/bookings', requireAuth, async (req, res) => {
+  try {
+    const bookings = await readData('bookings.json');
+    const listings = await readData('listings.json');
+    const users = await readData('users.json');
+
+    let mine;
+    if (req.user.role === 'student') mine = bookings.filter((b) => b.userId === req.user.id);
+    else if (req.user.role === 'host') mine = bookings.filter((b) => b.hostId === req.user.id);
+    else mine = bookings;
+
+    const out = mine
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map((b) => {
+        const listing = listings.find((l) => l.id === b.listingId);
+        const student = users.find((u) => u.id === b.userId);
+        return {
+          ...b,
+          listingTitle: listing ? listing.title : '(listing removed)',
+          studentName: req.user.role === 'student' ? undefined : (student ? student.name : 'Unknown')
+        };
+      });
+
+    res.json(out);
+  } catch (err) {
+    console.error('Failed to load bookings:', err);
+    res.status(500).json({ error: 'Could not load bookings.' });
+  }
+});
+
+
+app.post('/api/bookings/:id/cancel', requireRole('student'), async (req, res) => {
+  try {
+    const result = await withLock(async () => {
+      const bookings = await readData('bookings.json');
+      const booking = bookings.find((b) => b.id === req.params.id && b.userId === req.user.id);
+      if (!booking) return { status: 404, body: { error: 'Booking not found' } };
+      if (booking.status !== 'confirmed') return { status: 409, body: { error: 'This booking is already cancelled' } };
+
+      const users = await readData('users.json');
+      const listings = await readData('listings.json');
+      const student = users.find((u) => u.id === booking.userId);
+      const host = users.find((u) => u.id === booking.hostId);
+      const listing = listings.find((l) => l.id === booking.listingId);
+
+      if (booking.paymentMethod === 'money') {
+        student.balance = (Number(student.balance) || 0) + booking.amountPaid;
+        if (host) host.balance = Math.max(0, (Number(host.balance) || 0) - booking.amountPaid);
+      } else {
+        student.points = (Number(student.points) || 0) + booking.amountPaid;
+        if (host) host.points = Math.max(0, (Number(host.points) || 0) - booking.amountPaid);
+      }
+       if (host) syncWallet(users, host);
+      syncWallet(users, student);
+      if (listing) listing.spotsLeft = Math.min(capacityOf(listing), spotsOf(listing) + 1);
+      booking.status = 'cancelled';
+      booking.cancelledAt = new Date().toISOString();
+
+      await writeData('bookings.json', bookings);
+      await writeData('users.json', users);
+      await writeData('listings.json', listings);
+
+      return { status: 200, body: { booking, user: publicUser(student) } };
+    });
+
+    res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error('Cancel error:', err);
+    res.status(500).json({ error: 'Could not cancel the booking.' });
   }
 });
 app.listen(PORT, () => {

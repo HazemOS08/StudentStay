@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentStay – Book a place</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <header class="site-header">
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" class="logo">Student<span>Stay</span></a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+
+        <ul id="menu">
+          <li><a href="index.html#listings">Find a place</a></li>
+          <li><a href="index.html#trust">Safety</a></li>
+          <li><a href="index.html#points">Points</a></li>
+          <li data-auth="guest"><a href="join.html" class="btn ghost">Join</a></li>
+          <li data-auth="guest"><a href="join.html#login" class="btn ghost">Login</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content">
+      <main>
+
+        <section class="wrap block">
+          <h2>Book this place</h2>
+
+          <div class="grid" id="listing-summary">
+            <p>Loading…</p>
+          </div>
+
+          <form class="join" id="book-form" novalidate hidden>
+            <fieldset class="f-about">
+              <legend>Your booking</legend>
+
+              <p>
+                <label for="b-start">Start date</label>
+                <input type="date" id="b-start" name="startDate" required>
+              </p>
+
+              <p>
+                <label for="b-method">Pay with</label>
+                <select id="b-method" name="paymentMethod"></select>
+              </p>
+
+              <p id="b-summary" class="meta"></p>
+            </fieldset>
+
+            <div id="book-status" class="form-status" role="status"></div>
+
+            <button class="btn" type="submit" id="book-submit">Confirm booking</button>
+            <a class="btn ghost" href="index.html#listings">Back</a>
+          </form>
+        </section>
+
+      </main>
+
+      <footer>
+        <div class="wrap">
+          <span>© 2026 StudentStay</span>
+          <span>Contact: hello@studentstay.example</span>
+        </div>
+      </footer>
+    </div>
+
+  </div>
+
+  <script src="JS/script.js" defer></script>
+  <script src="JS/book.js" defer></script>
+
+</body>
+
+</html>

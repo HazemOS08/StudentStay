@@ -1,12 +1,9 @@
-// Minimal signed-cookie sessions (no extra dependency).
-// The cookie holds only the user id + expiry, signed with HMAC-SHA256,
-// so the client cannot change who they are. The role is always read fresh
-// from users.json, so it can never be forged or go stale.
+
 const crypto = require('crypto');
 
 const COOKIE_NAME = 'ss_session';
-const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
-// Set SESSION_SECRET in your environment for sessions that survive restarts.
+const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; 
+
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 function sign(value) {
