@@ -289,3 +289,43 @@ async function initAuthNav() {
 }
 
 initAuthNav();
+
+
+
+(function setupLiveSearch() {
+    const form = document.querySelector('.search');
+    if (!form || !listingsGrid) return;
+
+    let timer = null;
+    let controller = null;
+
+    async function runSearch() {
+        const params = new URLSearchParams({
+            where: document.getElementById('where')?.value.trim() || '',
+            length: document.getElementById('len')?.value || '',
+            pay: form.querySelector('input[name="pay"]:checked')?.value || 'either',
+            limit: 8,
+        });
+
+        if (controller) controller.abort();   
+        controller = new AbortController();
+
+        try {
+            const response = await fetch(`/api/listings?${params}`, { signal: controller.signal });
+            if (!response.ok) return;
+            renderListings(await response.json());
+        } catch (err) {
+            if (err.name !== 'AbortError') console.error('Live search failed:', err);
+        }
+    }
+
+
+    function scheduleSearch() {
+        clearTimeout(timer);
+        timer = setTimeout(runSearch, 500);
+    }
+
+    document.getElementById('where')?.addEventListener('input', scheduleSearch);
+    document.getElementById('len')?.addEventListener('change', runSearch);
+    form.querySelectorAll('input[name="pay"]').forEach((radio) => radio.addEventListener('change', runSearch));
+})();

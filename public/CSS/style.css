@@ -669,3 +669,19 @@ ul ul {
 .join textarea[aria-invalid="true"] {
   border-color: #b3261e
 }
+
+.thumb-studio {
+  background: var(--mint)
+}
+
+.thumb-room {
+  background: #cfd5ff
+}
+
+.thumb-loft {
+  background: #ffe9a8
+}
+
+.thumb-suite {
+  background: #ffd1d9
+}
