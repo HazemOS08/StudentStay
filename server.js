@@ -176,7 +176,127 @@ app.get('/api/listings', async (req, res) => {
     res.status(500).json({ error: 'Could not load listings.' });
   }
 });
+const THUMBS = ['t1', 't2', 't3'];
 
+
+function validateListing(body) {
+  const errors = [];
+  const b = body || {};
+
+  const title = String(b.title || '').trim();
+  const meta = String(b.meta || '').trim();
+  const city = String(b.city || '').trim();
+  const term = String(b.term || '').trim().toLowerCase();
+  const months = Number(b.months);
+  const priceCash = Number(b.priceCash || 0);
+  const pricePoints = Number(b.pricePoints || 0);
+
+  if (title.length < 5 || title.length > 100) errors.push('Title must be 5 to 100 characters');
+  if (meta.length < 5 || meta.length > 500) errors.push('Description must be 5 to 500 characters');
+  if (city.length < 2 || city.length > 60) errors.push('City must be 2 to 60 characters');
+
+  if (term !== 'short' && term !== 'long') {
+    errors.push('Lease type must be short or long');
+  } else if (!Number.isInteger(months)) {
+    errors.push('Months must be a whole number');
+  } else if (term === 'short' && (months < 1 || months > 4)) {
+    errors.push('Short term must be 1 to 4 months');
+  } else if (term === 'long' && (months < 8 || months > 12)) {
+    errors.push('Long term must be 8 to 12 months');
+  }
+
+  if (!Number.isInteger(priceCash) || priceCash < 0 || priceCash > 100000) {
+    errors.push('Cash price must be a whole number from 0 to 100000');
+  }
+  if (!Number.isInteger(pricePoints) || pricePoints < 0 || pricePoints > 1000000) {
+    errors.push('Points price must be a whole number from 0 to 1000000');
+  }
+  if (priceCash === 0 && pricePoints === 0) {
+    errors.push('Set a cash price, a points price, or both');
+  }
+
+  const label = term === 'short' ? 'Short term' : 'Long term';
+  const tag = `${label} \u00b7 ${months} ${months === 1 ? 'month' : 'months'}`;
+
+  return { errors, value: { title, meta, city, tag, priceCash, pricePoints } };
+}
+
+
+app.get('/api/my/listings', requireRole('host', 'admin'), async (req, res) => {
+  try {
+    const listings = await readData('listings.json');
+    res.json(listings.filter((l) => l.ownerId === req.user.id));
+  } catch (err) {
+    console.error('Failed to load own listings:', err);
+    res.status(500).json({ error: 'Could not load your listings.' });
+  }
+});
+
+app.post('/api/listings', requireRole('host', 'admin'), async (req, res) => {
+  try {
+    const { errors, value } = validateListing(req.body);
+    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+
+    const listings = await readData('listings.json');
+    const listing = {
+      id: `lst-${crypto.randomUUID().slice(0, 8)}`,
+      thumbClass: THUMBS[listings.length % THUMBS.length],
+      ...value,
+      verified: false,
+      ownerId: req.user.id,
+      createdAt: new Date().toISOString()
+    };
+
+    listings.push(listing);
+    await writeData('listings.json', listings);
+    res.status(201).json(listing);
+  } catch (err) {
+    console.error('Failed to create listing:', err);
+    res.status(500).json({ error: 'Could not create the listing.' });
+  }
+});
+
+app.put('/api/listings/:id', requireRole('host', 'admin'), async (req, res) => {
+  try {
+    const listings = await readData('listings.json');
+    const index = listings.findIndex((l) => l.id === req.params.id);
+    if (index === -1) return res.status(404).json({ error: 'Listing not found' });
+
+
+    if (req.user.role !== 'admin' && listings[index].ownerId !== req.user.id) {
+      return res.status(403).json({ error: 'You can only edit your own listings' });
+    }
+
+    const { errors, value } = validateListing(req.body);
+    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+
+    listings[index] = { ...listings[index], ...value };
+    await writeData('listings.json', listings);
+    res.json(listings[index]);
+  } catch (err) {
+    console.error('Failed to update listing:', err);
+    res.status(500).json({ error: 'Could not update the listing.' });
+  }
+});
+
+app.delete('/api/listings/:id', requireRole('host', 'admin'), async (req, res) => {
+  try {
+    const listings = await readData('listings.json');
+    const index = listings.findIndex((l) => l.id === req.params.id);
+    if (index === -1) return res.status(404).json({ error: 'Listing not found' });
+
+    if (req.user.role !== 'admin' && listings[index].ownerId !== req.user.id) {
+      return res.status(403).json({ error: 'You can only delete your own listings' });
+    }
+
+    const [removed] = listings.splice(index, 1);
+    await writeData('listings.json', listings);
+    res.json({ message: 'Listing deleted', id: removed.id });
+  } catch (err) {
+    console.error('Failed to delete listing:', err);
+    res.status(500).json({ error: 'Could not delete the listing.' });
+  }
+});
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

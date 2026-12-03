@@ -651,3 +651,21 @@ ul ul {
   color: var(--ink);
   font-weight: 700
 }
+
+
+
+.join textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font: 1rem var(--body);
+  line-height: 1.5;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.join textarea[aria-invalid="true"] {
+  border-color: #b3261e
+}

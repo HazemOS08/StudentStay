@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentStay – Host dashboard</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <header class="site-header">
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" class="logo">Student<span>Stay</span></a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+
+        <ul id="menu">
+          <li><a href="index.html#listings">Find a place</a></li>
+          <li><a href="index.html#trust">Safety</a></li>
+          <li><a href="index.html#points">Points</a></li>
+          <li data-auth="guest"><a href="join.html" class="btn ghost">Join</a></li>
+          <li data-auth="guest"><a href="join.html#login" class="btn ghost">Login</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content">
+      <main>
+
+        <section id="host-form-section" class="wrap block">
+          <h2 id="form-title">Post a listing</h2>
+
+          <form class="join" id="listing-form" action="#" method="post" novalidate>
+            <fieldset class="f-about">
+              <legend>Listing details</legend>
+
+              <p>
+                <label for="l-title">Title</label>
+                <input type="text" id="l-title" name="title" maxlength="100" required>
+              </p>
+
+              <p>
+                <label for="l-meta">Description (amenities, distance, rules)</label>
+                <textarea id="l-meta" name="meta" rows="4" maxlength="500" required></textarea>
+              </p>
+
+              <p>
+                <label for="l-city">Adress</label>
+                <input type="text" id="l-city" name="city" maxlength="60" required>
+              </p>
+
+              <p>
+                <label for="l-term">Lease type</label>
+                <select id="l-term" name="term">
+                  <option value="short">Short term (1–4 months)</option>
+                  <option value="long">Long term (8–12 months)</option>
+                </select>
+              </p>
+
+              <p>
+                <label for="l-months">Number of months</label>
+                <input type="text" inputmode="numeric" id="l-months" name="months" required>
+              </p>
+
+              <p>
+                <label for="l-cash">Price in cash per month ($, 0 if not accepted)</label>
+                <input type="text" inputmode="numeric" id="l-cash" name="priceCash" value="0">
+              </p>
+
+              <p>
+                <label for="l-points">Price in points per month (0 if not accepted)</label>
+                <input type="text" inputmode="numeric" id="l-points" name="pricePoints" value="0">
+              </p>
+            </fieldset>
+
+            <div id="listing-status" class="form-status" role="status"></div>
+
+            <button class="btn" type="submit" id="listing-submit">Post listing</button>
+            <button class="btn ghost" type="reset" id="listing-clear">Clear form</button>
+          </form>
+        </section>
+
+        <section id="my-listings-section" class="wrap">
+          <div class="sec-head">
+            <h2>My listings</h2>
+          </div>
+
+          <div class="grid" id="my-listings">
+            <p>You have no listings yet. Post your first one above.</p>
+          </div>
+        </section>
+
+      </main>
+
+      <footer>
+        <div class="wrap">
+          <span>© 2026 StudentStay</span>
+          <span>Contact: hello@studentstay.example</span>
+        </div>
+      </footer>
+    </div>
+
+  </div>
+
+  <script src="JS/script.js" defer></script>
+  <script src="JS/host-dashboard.js" defer></script>
+
+</body>
+
+</html>

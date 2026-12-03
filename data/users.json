@@ -8,5 +8,35 @@
     "role": "student",
     "points": 0,
     "createdAt": "2026-12-03T05:00:09.995Z"
+  },
+  {
+    "id": "cbb2ab0d-001f-4d05-b32c-5aaea8ade37e",
+    "name": "Hazem1",
+    "email": "hnaboot2@gmail.com",
+    "university": "Concordia",
+    "password": "$2b$10$B6iHM0M6sg.nxOFlvBZ33.bpMVK7Mjib5wLnzYkBVk8mLB7RpATcG",
+    "role": "host",
+    "points": 0,
+    "createdAt": "2026-12-03T05:17:39.500Z"
+  },
+  {
+    "id": "b37c41fb-50ed-4c67-b281-0fe0bcaa2b53",
+    "name": "Hazem",
+    "email": "hnaboot3@gmail.com",
+    "university": "Concordia",
+    "password": "$2b$10$lAPhVLV5.DKIb5MYk1X7tu5yQfqAmWOn00wJ0Ud6eP3ZHDcAxdvXu",
+    "role": "student",
+    "points": 0,
+    "createdAt": "2026-12-03T05:38:51.863Z"
+  },
+  {
+    "id": "4cc7a841-743a-48f3-bdbc-a6fe1ff98bf2",
+    "name": "Hazem",
+    "email": "hnaboot4@gmail.com",
+    "university": "Concordia",
+    "password": "$2b$10$chnrxzTf3RGBV0YT9TOz5.29uDojPuFDKRr7c0GlI1KACBAtuHUq2",
+    "role": "host",
+    "points": 0,
+    "createdAt": "2026-12-03T05:39:06.775Z"
   }
 ]

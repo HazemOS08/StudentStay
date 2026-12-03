@@ -16,7 +16,9 @@ function setStatus(element, message, isOk = false) {
     element.classList.toggle('ok', isOk);
 }
 
-
+function dashboardFor(user) {
+    return user && user.role === 'student' ? 'student-dashboard.html' : 'host-dashboard.html';
+}
 const joinForm = document.getElementById('join-form');
 
 if (joinForm) {
@@ -88,7 +90,7 @@ if (joinForm) {
             setStatus(formStatus, 'Account created! Redirecting...', true);
             joinForm.reset();
             setTimeout(() => {
-                window.location.href = 'index.html';
+                    window.location.href = dashboardFor(data.user);;
             }, 900);
         } catch (err) {
             setStatus(formStatus, 'Could not connect to the server.');
@@ -143,7 +145,7 @@ if (loginForm) {
             setStatus(loginStatus, `Welcome back, ${data.user?.name || 'student'}! Redirecting...`, true);
             loginForm.reset();
             setTimeout(() => {
-                window.location.href = 'index.html';
+                window.location.href = dashboardFor(data.user);
             }, 900);
         } catch (err) {
             setStatus(loginStatus, 'Could not connect to the server.');
@@ -273,7 +275,15 @@ async function initAuthNav() {
         logout();
     });
     out.appendChild(btn);
+    const dash = document.createElement('li');
+    const dashLink = document.createElement('a');
+    dashLink.href = user.role === 'student' ? 'student-dashboard.html' : 'host-dashboard.html';
+    dashLink.textContent = user.role === 'student' ? 'My bookings' : 'My listings';
+    dash.appendChild(dashLink);
+    menu.appendChild(dash);
 
+    menu.appendChild(who);
+    menu.appendChild(out);
     menu.appendChild(who);
     menu.appendChild(out);
 }

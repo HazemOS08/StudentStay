@@ -70,5 +70,18 @@
     "priceCash": 890,
     "pricePoints": 450,
     "createdAt": "2026-11-25T12:00:00.000Z"
+  },
+  {
+    "id": "lst-fa54fb66",
+    "thumbClass": "t1",
+    "title": "House",
+    "meta": "HIIIIII\nHI \nHI HI",
+    "city": "Montréal",
+    "tag": "Short term · 4 months",
+    "priceCash": 1,
+    "pricePoints": 1,
+    "verified": false,
+    "ownerId": "cbb2ab0d-001f-4d05-b32c-5aaea8ade37e",
+    "createdAt": "2026-12-03T05:47:23.423Z"
   }
 ]

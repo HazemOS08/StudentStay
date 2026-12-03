@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentStay – Student dashboard</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <header class="site-header">
+      <nav class="main-nav" aria-label="Main">
+        <a href="index.html" class="logo">Student<span>Stay</span></a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+
+        <ul id="menu">
+          <li><a href="index.html#listings">Find a place</a></li>
+          <li><a href="index.html#trust">Safety</a></li>
+          <li><a href="index.html#points">Points</a></li>
+          <li data-auth="guest"><a href="join.html" class="btn ghost">Join</a></li>
+          <li data-auth="guest"><a href="join.html#login" class="btn ghost">Login</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content">
+      <main>
+
+        <section id="account-section" class="wrap">
+          <div class="sec-head">
+            <h2>My account</h2>
+          </div>
+
+          <div class="grid">
+            <article class="card">
+              <div class="body">
+                <h3 id="acc-name">Student</h3>
+                <div class="meta" id="acc-meta">Your account details appear here</div>
+                <div class="price"><span class="pts" id="acc-points">0 pts</span> <small>available</small></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="my-bookings-section" class="wrap">
+          <div class="sec-head">
+            <h2>My bookings</h2>
+          </div>
+
+          <div id="booking-status" class="form-status" role="status"></div>
+
+          <div class="grid" id="my-bookings">
+            <p>You have no bookings yet. Find a place and book it.</p>
+          </div>
+
+          <p><a class="btn" href="index.html#listings">Find a place</a></p>
+        </section>
+
+      </main>
+
+      <footer>
+        <div class="wrap">
+          <span>© 2026 StudentStay</span>
+          <span>Contact: hello@studentstay.example</span>
+        </div>
+      </footer>
+    </div>
+
+  </div>
+
+  <script src="JS/script.js" defer></script>
+
+</body>
+
+</html>
